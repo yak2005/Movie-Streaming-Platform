@@ -1,0 +1,192 @@
+version: '3.8'
+
+services:
+  # ===========================
+  # API Gateway
+  # ===========================
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./uploads:/app/uploads
+    environment:
+      - PORT=8080
+      - USER_SERVICE_URL=http://user-service:3001
+      - MOVIE_SERVICE_URL=http://movie-service:3002
+      - STREAMING_SERVICE_URL=http://streaming-service:3003
+      - RECOMMENDATION_SERVICE_URL=http://recommendation-service:3004
+      - NODE_ENV=production
+    depends_on:
+      - user-service
+      - movie-service
+      - streaming-service
+      - recommendation-service
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  # ===========================
+  # User Service
+  # ===========================
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - MONGO_URI=mongodb://mongo-users:27017/userdb
+      - JWT_SECRET=supersecretjwtkey2024movieapp
+      - NODE_ENV=production
+    depends_on:
+      - mongo-users
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  # ===========================
+  # Movie Service
+  # ===========================
+  movie-service:
+    build: ./movie-service
+    container_name: movie-service
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - MONGO_URI=mongodb://mongo-movies:27017/moviedb
+      - JWT_SECRET=supersecretjwtkey2024movieapp
+      - NODE_ENV=production
+    depends_on:
+      - mongo-movies
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  # ===========================
+  # Streaming Service
+  # ===========================
+  streaming-service:
+    build: ./streaming-service
+    container_name: streaming-service
+    ports:
+      - "3003:3003"
+    volumes:
+      - ./uploads:/app/uploads
+    environment:
+      - PORT=3003
+      - MONGO_URI=mongodb://mongo-streaming:27017/streamingdb
+      - MOVIE_SERVICE_URL=http://movie-service:3002
+      - NODE_ENV=production
+    depends_on:
+      - mongo-streaming
+      - movie-service
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  # ===========================
+  # Recommendation Service
+  # ===========================
+  recommendation-service:
+    build: ./recommendation-service
+    container_name: recommendation-service
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+      - MONGO_URI=mongodb://mongo-recommendations:27017/recommendationdb
+      - MOVIE_SERVICE_URL=http://movie-service:3002
+      - STREAMING_SERVICE_URL=http://streaming-service:3003
+      - NODE_ENV=production
+    depends_on:
+      - mongo-recommendations
+      - movie-service
+      - streaming-service
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  # ===========================
+  # Frontend
+  # ===========================
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_PROXY_TARGET=http://api-gateway:8080
+    depends_on:
+      - api-gateway
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  # ===========================
+  # MongoDB Instances
+  # ===========================
+  mongo-users:
+    image: mongo:7.0
+    container_name: mongo-users
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-users-data:/data/db
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  mongo-movies:
+    image: mongo:7.0
+    container_name: mongo-movies
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-movies-data:/data/db
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  mongo-streaming:
+    image: mongo:7.0
+    container_name: mongo-streaming
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo-streaming-data:/data/db
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+  mongo-recommendations:
+    image: mongo:7.0
+    container_name: mongo-recommendations
+    ports:
+      - "27020:27017"
+    volumes:
+      - mongo-recommendations-data:/data/db
+    restart: unless-stopped
+    networks:
+      - movieapp-network
+
+# ===========================
+# Volumes
+# ===========================
+volumes:
+  mongo-users-data:
+  mongo-movies-data:
+  mongo-streaming-data:
+  mongo-recommendations-data:
+
+# ===========================
+# Networks
+# ===========================
+networks:
+  movieapp-network:
+    driver: bridge
