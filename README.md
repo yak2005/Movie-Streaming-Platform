@@ -1,4 +1,4 @@
-# 🎬 CineStream - Microservices Movie Streaming Application
+# 🎬 NovaStream - Microservices Movie Streaming Application
 
 A full-stack movie streaming platform built with **Node.js**, **Express**, **MongoDB**, **React (Vite)**, and **Docker Compose** using a **microservices architecture**.
 
