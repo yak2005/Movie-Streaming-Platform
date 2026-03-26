@@ -4,7 +4,7 @@ import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: '', password: '', role: 'user' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +37,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">🎬 CineStream</div>
+        <div className="auth-logo">🎬 NovaStream</div>
         <h1 className="auth-title">Welcome Back</h1>
         <p className="auth-subtitle">Sign in to continue watching</p>
 
@@ -91,6 +91,19 @@ export default function Login() {
                 {showPassword ? '🙈' : '👁️'}
               </button>
             </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="role">Login As</label>
+            <select
+              id="role"
+              name="role"
+              className="form-select"
+              value={form.role}
+              onChange={handleChange}
+            >
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
           </div>
           <button type="submit" className="form-submit" id="login-btn" disabled={loading}>
             {loading ? 'Signing in...' : 'Sign In'}

@@ -4,7 +4,7 @@ const Movie = require('../models/Movie');
 // @route  POST /movies
 const createMovie = async (req, res) => {
   try {
-    const { title, genre, description, videoUrl, thumbnail, year, duration, rating } = req.body;
+    const { title, genre, description, videoUrl, thumbnail, year, duration, rating, requiresSubscription } = req.body;
 
     if (!title || !genre || !description || !videoUrl) {
       return res.status(400).json({ error: 'Title, genre, description, and videoUrl are required' });
@@ -19,6 +19,7 @@ const createMovie = async (req, res) => {
       year,
       duration,
       rating,
+      requiresSubscription: requiresSubscription || false,
       createdBy: req.user.id || req.user._id
     });
 

@@ -152,7 +152,8 @@ export default function MovieDetails() {
       await api.delete(`/api/movies/movies/${id}`);
       navigate('/');
     } catch (err) {
-      setError('Failed to delete movie.');
+      console.error(err);
+      setError(`Failed to delete movie: ${err.message}. ${err.response?.data?.error || ''}`);
     }
   };
 

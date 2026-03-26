@@ -9,7 +9,7 @@ const generateToken = (id, role) => {
 // @route  POST /register
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, role } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email, and password are required' });
@@ -20,7 +20,7 @@ const register = async (req, res) => {
       return res.status(409).json({ error: 'User already exists with this email' });
     }
 
-    const user = await User.create({ name, email, password, role: 'user' });
+    const user = await User.create({ name, email, password, role: role || 'user' });
 
     res.status(201).json({
       message: 'User registered successfully',
@@ -29,7 +29,8 @@ const register = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        isSubscribed: user.isSubscribed
       }
     });
   } catch (error) {
@@ -42,7 +43,7 @@ const register = async (req, res) => {
 // @route  POST /login
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, role } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ error: 'Email and password are required' });
@@ -53,6 +54,10 @@ const login = async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
+    if (role && user.role !== role) {
+      return res.status(403).json({ error: `Account type mismatch. You are registered as a ${user.role}.` });
+    }
+
     res.json({
       message: 'Login successful',
       token: generateToken(user._id, user.role),
@@ -60,7 +65,8 @@ const login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-        role: user.role
+        role: user.role,
+        isSubscribed: user.isSubscribed
       }
     });
   } catch (error) {
@@ -84,4 +90,21 @@ const getProfile = async (req, res) => {
   }
 };
 
-module.exports = { register, login, getProfile };
+// @desc   Subscribe user (mock payment)
+// @route  POST /subscribe
+const subscribeUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    user.isSubscribed = true;
+    await user.save();
+    res.json({ message: 'Subscription successful', isSubscribed: true });
+  } catch (error) {
+    console.error('Subscribe error:', error.message);
+    res.status(500).json({ error: 'Server error during subscription' });
+  }
+};
+
+module.exports = { register, login, getProfile, subscribeUser };

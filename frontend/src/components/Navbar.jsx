@@ -1,40 +1,56 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
+  const navItems = [
+    { name: 'Home', path: '/', icon: '🎬' },
+    ...(user?.role === 'admin' ? [{ name: 'Add Movie', path: '/add-movie', icon: '➕' }] : []),
+  ];
+
   return (
-    <nav className="navbar">
-      <div className="navbar-inner">
-        <Link to="/" className="navbar-logo">🎬 CineStream</Link>
-
-        <div className="navbar-links">
-          <Link to="/" className="nav-link">Home</Link>
-
-          {user ? (
-            <div className="navbar-user">
-              {user.role === 'admin' && (
-                <Link to="/add-movie" className="nav-btn">+ Add Movie</Link>
-              )}
-              <span className="user-name">Hi, {user.name}</span>
-              {user.role === 'admin' && <span className="user-badge">Admin</span>}
-              <button className="logout-btn" onClick={handleLogout}>Sign Out</button>
-            </div>
-          ) : (
-            <>
-              <Link to="/login" className="nav-btn outline">Sign In</Link>
-              <Link to="/register" className="nav-btn">Join Free</Link>
-            </>
-          )}
-        </div>
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <Link to="/" className="sidebar-logo">NovaStream</Link>
       </div>
-    </nav>
+
+      <nav className="sidebar-nav">
+        {navItems.map(item => (
+          <Link 
+            key={item.path} 
+            to={item.path} 
+            className={`nav-item ${location.pathname === item.path ? 'active' : ''}`}
+          >
+            <span className="nav-icon">{item.icon}</span>
+            <span className="nav-text">{item.name}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        {user ? (
+          <div className="user-profile">
+            <div className="user-info">
+              <span className="user-name">{user.name}</span>
+              <span className="user-role">{user.role === 'admin' ? 'Administrator' : 'Member'}</span>
+            </div>
+            <button className="logout-btn" onClick={handleLogout}>Sign Out</button>
+          </div>
+        ) : (
+          <div className="auth-buttons">
+            <Link to="/login" className="btn btn-outline">Sign In</Link>
+            <Link to="/register" className="btn btn-primary">Join Free</Link>
+          </div>
+        )}
+      </div>
+    </aside>
   );
 }

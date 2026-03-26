@@ -200,3 +200,4 @@ Each service has its own `.env` file. Defaults are pre-configured for Docker net
 
 ---
 
+# Movie-Streaming-Platform

@@ -42,7 +42,7 @@ export default function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">🎬 CineStream</div>
+        <div className="auth-logo">🎬 NovaStream</div>
         <h1 className="auth-title">Create Account</h1>
         <p className="auth-subtitle">Join and start streaming today</p>
 

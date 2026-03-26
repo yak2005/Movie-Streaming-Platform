@@ -28,7 +28,7 @@ function cleanTitle(filename) {
 }
 
 async function startImport() {
-  console.log('🎬 Starting CineStream Auto-Import...\n');
+  console.log('🎬 Starting NovaStream Auto-Import...\n');
   const token = generateAdminToken();
   const config = { headers: { Authorization: `Bearer ${token}` } };
   

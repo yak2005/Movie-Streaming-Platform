@@ -23,6 +23,10 @@ const movieSchema = new mongoose.Schema({
     type: String,
     default: 'https://via.placeholder.com/400x225?text=Movie+Thumbnail'
   },
+  requiresSubscription: {
+    type: Boolean,
+    default: false
+  },
   createdBy: {
     type: String,
     required: true

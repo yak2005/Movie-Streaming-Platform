@@ -8,6 +8,7 @@ import Register from './pages/Register';
 import AddMovie from './pages/AddMovie';
 import EditMovie from './pages/EditMovie';
 import MovieDetails from './pages/MovieDetails';
+import SubscriptionPayment from './pages/SubscriptionPayment';
 import { useAuth } from './context/AuthContext';
 
 const PrivateRoute = ({ children }) => {
@@ -28,31 +29,38 @@ function AppContent() {
   return (
     <div className="app-wrapper">
       <Navbar />
-      <main className="main-content">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/movie/:id" element={<MovieDetails />} />
-          <Route
-            path="/add-movie"
-            element={
-              <AdminRoute>
-                <AddMovie />
-              </AdminRoute>
-            }
-          />
-          <Route
-            path="/edit-movie/:id"
-            element={
-              <AdminRoute>
-                <EditMovie />
-              </AdminRoute>
-            }
-          />
-        </Routes>
-      </main>
-      <Footer />
+      <div className="main-wrapper">
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/subscription" element={
+              <PrivateRoute>
+                <SubscriptionPayment />
+              </PrivateRoute>
+            } />
+            <Route path="/movie/:id" element={<MovieDetails />} />
+            <Route
+              path="/add-movie"
+              element={
+                <AdminRoute>
+                  <AddMovie />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/edit-movie/:id"
+              element={
+                <AdminRoute>
+                  <EditMovie />
+                </AdminRoute>
+              }
+            />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

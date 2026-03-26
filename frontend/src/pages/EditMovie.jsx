@@ -31,7 +31,8 @@ export default function EditMovie() {
   };
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm({ ...form, [e.target.name]: value });
     setError('');
   };
 
@@ -178,6 +179,20 @@ export default function EditMovie() {
                 step="0.1"
               />
             </div>
+          </div>
+
+          <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '15px' }}>
+            <input
+              id="requiresSubscription"
+              name="requiresSubscription"
+              type="checkbox"
+              checked={!!form.requiresSubscription}
+              onChange={handleChange}
+              style={{ width: '20px', height: '20px' }}
+            />
+            <label className="form-label" htmlFor="requiresSubscription" style={{ margin: 0, cursor: 'pointer' }}>
+              Requires Subscription (Premium)
+            </label>
           </div>
 
           <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>

@@ -77,28 +77,30 @@ export default function Home() {
           )}
         </div>
 
-        {/* Search & Filter */}
-        <div className="search-bar-wrapper">
-          <div className="search-bar">
-            <span className="search-icon">🔍</span>
-            <input
-              type="text"
-              placeholder="Search movies..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              id="search-input"
-            />
+        {/* Search & Filter Capsule */}
+        <div className="search-capsule-wrapper">
+          <div className="search-capsule">
+            <div className="search-input-group">
+              <svg className="search-icon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+              <input
+                type="text"
+                placeholder="Search movies, genres, or keywords..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="search-input-modern"
+              />
+            </div>
+            <div className="search-divider"></div>
+            <select
+              className="genre-select-modern"
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+            >
+              {GENRES.map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
           </div>
-          <select
-            className="genre-filter"
-            value={genre}
-            onChange={(e) => setGenre(e.target.value)}
-            id="genre-select"
-          >
-            {GENRES.map((g) => (
-              <option key={g} value={g}>{g}</option>
-            ))}
-          </select>
         </div>
 
         {/* Movies Grid */}
